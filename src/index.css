@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/* Base styles */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@theme {
+  --font-display: 'Playfair Display', serif;
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  --color-gold-50: #fefce8;
+  --color-gold-100: #fef9c3;
+  --color-gold-200: #fef08a;
+  --color-gold-300: #fde047;
+  --color-gold-400: #facc15;
+  --color-gold-500: #d4a017;
+  --color-gold-600: #b8860b;
+  --color-gold-700: #92700c;
+  --color-gold-800: #78590f;
+  --color-gold-900: #3d2e08;
+
+  --color-royal-50: #eff6ff;
+  --color-royal-100: #dbeafe;
+  --color-royal-200: #bfdbfe;
+  --color-royal-300: #93c5fd;
+  --color-royal-400: #60a5fa;
+  --color-royal-500: #1e40af;
+  --color-royal-600: #1e3a8a;
+  --color-royal-700: #1a2f6e;
+  --color-royal-800: #152351;
+  --color-royal-900: #0f1835;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #1a1a2e;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4a017;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b8860b;
+}
+
+/* Print styles for A4 apostila */
+@media print {
+  body {
+    margin: 0;
+    padding: 0;
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .apostila-page {
+    page-break-after: always;
+    margin: 0;
+    padding: 20mm 15mm;
+    width: 210mm;
+    min-height: 297mm;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
+/* A4 page simulation */
+.apostila-page {
+  width: 210mm;
+  min-height: 297mm;
+  background: white;
+  margin: 0 auto 2rem;
+  padding: 20mm 15mm;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 800px) {
+  .apostila-page {
+    width: 100%;
+    min-height: auto;
+    padding: 6mm 4mm;
+  }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes pulse-gold {
+  0%, 100% { box-shadow: 0 0 15px rgba(212, 160, 23, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(212, 160, 23, 0.6); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+.animate-shimmer {
+  background: linear-gradient(90deg, #d4a017 25%, #fde047 50%, #d4a017 75%);
+  background-size: 200% auto;
+  animation: shimmer 3s linear infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.animate-pulse-gold {
+  animation: pulse-gold 2s ease-in-out infinite;
+}
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Guitar chord diagram */
+.chord-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  border: 2px solid #333;
+  border-top: 4px solid #333;
+  width: 120px;
+  height: 140px;
+  position: relative;
+}
+.chord-grid::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: #333;
+}
+
+/* Piano keyboard */
+.piano-key-white {
+  width: 36px;
+  height: 120px;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 0 0 4px 4px;
+  cursor: pointer;
+  position: relative;
+}
+.piano-key-white:hover {
+  background: #f0f0f0;
+}
+.piano-key-black {
+  width: 24px;
+  height: 75px;
+  background: #333;
+  border-radius: 0 0 3px 3px;
+  position: absolute;
+  z-index: 2;
+  cursor: pointer;
+}
+.piano-key-black:hover {
+  background: #555;
+}
+
+/* Content editable styling */
+[contenteditable="true"] {
+  outline: 2px dashed transparent;
+  transition: outline 0.2s;
+  min-height: 1em;
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+[contenteditable="true"]:hover {
+  outline: 2px dashed #d4a01740;
+}
+[contenteditable="true"]:focus {
+  outline: 2px solid #d4a017;
+  background: rgba(212, 160, 23, 0.05);
+}
+
+/* Drag & Drop area */
+.drop-zone {
+  border: 3px dashed #d4a01760;
+  transition: all 0.3s ease;
+}
+.drop-zone.active {
+  border-color: #d4a017;
+  background: rgba(212, 160, 23, 0.08);
+  transform: scale(1.02);
+}
