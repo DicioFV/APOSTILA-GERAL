@@ -39,6 +39,14 @@ export function generateApostila(
 
   const isGospel = ['harpa_crista', 'devocional', 'curso_gospel'].includes(config.courseType);
 
+  // Filtrar títulos originais (não adicionados manualmente) para o sumário
+  const originalTitles = blocks.filter(
+    b => b.type === 'title' && b.sourceFile !== 'Adicionado manualmente' && b.sourceFile !== 'Duplicado'
+  );
+
+  // Limite de páginas de conteúdo baseado nos títulos originais
+  const maxContentPages = Math.max(5, originalTitles.length * 2);
+
   // 1. CAPA
   pages.push({
     id: generateId(),
@@ -223,9 +231,11 @@ export function generateApostila(
     ],
   });
 
-  // 7. PÁGINAS DE CONTEÚDO
+  // 7. PÁGINAS DE CONTEÚDO (limitado para não exceder o dobro dos títulos originais)
   const contentBlocks = groupBlocksIntoLessons(blocks);
-  contentBlocks.forEach((lesson, index) => {
+  const limitedContentBlocks = contentBlocks.slice(0, maxContentPages);
+  
+  limitedContentBlocks.forEach((lesson, index) => {
     pages.push({
       id: generateId(),
       type: 'content',
@@ -470,18 +480,47 @@ export function generateApostila(
     ],
   });
 
-  // Atualizar sumário
+  // Atualizar sumário - usar apenas títulos de páginas que correspondem a títulos originais
   const tocPage = pages.find(p => p.type === 'table_of_contents');
   if (tocPage) {
+    // Páginas fixas (boas-vindas, como usar, etc.) + páginas de conteúdo baseadas em títulos originais
+    const fixedPages = pages.filter(p => 
+      ['welcome', 'how_to_use', 'module_intro', 'objectives'].includes(p.type)
+    );
+    
+    // Páginas de conteúdo que correspondem a títulos do arquivo original
+    const contentPages = pages.filter(p => p.type === 'content');
+    const originalContentPages = contentPages.filter(cp => 
+      originalTitles.some(ot => cp.title === ot.content || cp.blocks.some(b => b.type === 'title' && originalTitles.some(ot2 => ot2.content === b.content)))
+    );
+    
+    // Se não houver correspondência direta, usar todas as páginas de conteúdo (mas limitadas)
+    const pagesToShow = originalContentPages.length > 0 ? originalContentPages : contentPages;
+    
+    // Páginas finais
+    const finalPages = pages.filter(p => 
+      ['exercise', 'activity', 'review', 'checklist', 'answer_key', 'glossary', 'conclusion'].includes(p.type)
+    );
+    
+    const allTocPages = [...fixedPages, ...pagesToShow, ...finalPages];
+    
     tocPage.blocks.push({
       id: generateId(),
       type: 'list',
       content: '',
-      items: pages
-        .filter(p => p.type !== 'table_of_contents' && p.type !== 'cover')
-        .map((p, i) => `${i + 1}. ${p.title}`),
+      items: allTocPages.map((p, i) => `${i + 1}. ${p.title}`),
       order: 1,
     });
+
+    // Adicionar nota se houver conteúdo extra não listado
+    if (contentPages.length > pagesToShow.length) {
+      tocPage.blocks.push({
+        id: generateId(),
+        type: 'note',
+        content: `Nota: Esta apostila contém ${contentPages.length - pagesToShow.length} seção(ões) adicional(is) não listada(s) no sumário original.`,
+        order: 2,
+      });
+    }
   }
 
   return pages;
